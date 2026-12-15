@@ -3,64 +3,88 @@
   'use strict';
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO = 'IntersectionObserver' in window;
 
-  // Header shadow after scrolling
+  // Header border once the page scrolls
   var header = document.querySelector('.site-header');
-  function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
+  function onScroll() { header.classList.toggle('scrolled', window.scrollY > 6); }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
   // Mobile menu
   var btn = document.getElementById('menu-btn');
   var nav = document.getElementById('nav');
-  function closeMenu() { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', 'Open menu'); }
-  btn.addEventListener('click', function () {
-    var open = !nav.classList.contains('open');
+  function setMenu(open) {
     nav.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  btn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  // Product tabs (keyboard: left / right arrows)
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
   });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) closeMenu(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  // Links that open a tab ("See features", the announcement)
+  document.querySelectorAll('[data-open-tab]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      selectTab(document.getElementById(a.getAttribute('data-open-tab') + '-tab'));
+      document.getElementById('inside').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
 
   // Reveal on scroll
   var items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reduce) {
+  if (hasIO && !reduce) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    items.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 60 + 'ms'; io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add('in'); });
   }
 
-  // Count-up numbers (₹ amounts in Indian format)
-  function inr(n) { return n.toLocaleString('en-IN'); }
-  var counters = document.querySelectorAll('.count');
-  function run(el) {
-    var to = parseInt(el.getAttribute('data-to'), 10), rupee = el.textContent.trim().charAt(0) === '₹';
-    if (reduce || !to) return;
-    var start = null, dur = 1200;
-    function step(t) {
-      if (!start) start = t;
-      var p = Math.min(1, (t - start) / dur), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
-      el.textContent = (rupee ? '₹' : '') + inr(v);
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  if ('IntersectionObserver' in window) {
+  // Count-up numbers in the product picture (Indian digit grouping)
+  if (hasIO && !reduce) {
     var co = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { run(en.target); co.unobserve(en.target); } });
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        co.unobserve(en.target);
+        var el = en.target, to = parseInt(el.getAttribute('data-to'), 10), pre = el.getAttribute('data-prefix') || '', t0 = null;
+        function step(t) {
+          if (!t0) t0 = t;
+          var p = Math.min(1, (t - t0) / 1100);
+          el.textContent = pre + Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IN');
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
     }, { threshold: 0.6 });
-    counters.forEach(function (c) { co.observe(c); });
+    document.querySelectorAll('.count').forEach(function (c) { co.observe(c); });
   }
 
   // Highlight the menu item of the section on screen
   var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]:not(.btn)'));
-  if ('IntersectionObserver' in window) {
+  if (hasIO) {
     var so = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -69,27 +93,6 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); });
   }
-
-  // CSM "notify me": opens the visitor's email app with a ready message (no server needed)
-  var form = document.getElementById('notify-form');
-  var input = document.getElementById('notify-email');
-  var msg = document.getElementById('notify-msg');
-  var CONTACT = 'bhsuthar1998@gmail.com';
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
-      msg.textContent = 'Please enter a valid email address.';
-      msg.className = 'notify-msg bad';
-      input.focus();
-      return;
-    }
-    var body = 'Please tell me when CSM – Cricket Score Manager is ready.\n\nMy email: ' + v;
-    window.location.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Notify me: Cricket Score Manager') + '&body=' + encodeURIComponent(body);
-    msg.textContent = 'Thanks! Your email app opened with the message – just press Send.';
-    msg.className = 'notify-msg ok';
-    form.reset();
-  });
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
