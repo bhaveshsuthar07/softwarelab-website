@@ -94,5 +94,29 @@
     links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); });
   }
 
+  // Copy SHA-256 of an APK
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = document.getElementById(b.getAttribute('data-copy')).textContent.trim();
+      function done() { b.classList.add('done'); b.setAttribute('aria-label', 'Copied'); setTimeout(function () { b.classList.remove('done'); b.setAttribute('aria-label', 'Copy SHA-256'); }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById(b.getAttribute('data-copy')));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      }
+    });
+  });
+
+  // On an iPhone / iPad the APK buttons explain instead of downloading a file that cannot be installed
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    document.querySelectorAll('[data-apk]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector('.ios-note').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      });
+    });
+  }
+
   document.getElementById('year').textContent = new Date().getFullYear();
 })();
