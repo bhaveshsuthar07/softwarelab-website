@@ -7,25 +7,13 @@ index.html        the page (section #apps = Android APK downloads + install guid
 404.html          "page not found"
 css/style.css     styles
 js/main.js        menu, product tabs, animations, copy SHA-256, iPhone note on APK buttons
-downloads/        stock-manager-v1.4.0.apk (120 MB), cricket-score-manager-v1.8.0.apk (98 MB)
 assets/           logos, icons, social image, Inter font
 ```
 
-## APK files and GitHub's 100 MB limit  (read before pushing)
-GitHub refuses any single file larger than 100 MB in a repository:
-* `cricket-score-manager-v1.8.0.apk` = 102,603,712 bytes – just under the limit (push works, GitHub shows a warning).
-* `stock-manager-v1.4.0.apk` = 125,483,653 bytes – **over the limit, the push will be rejected.**
-
-Do this once for the Stock Manager APK (and, to keep things simple, for both):
-1. Delete the `downloads/` folder from the repo (keep the files on your computer).
-2. GitHub → your website repo → **Releases** → *Draft a new release* → tag `apps-2026-12` → drag both APK files in → *Publish release*.
-3. Right-click each file in the release → copy link. It looks like
-   `https://github.com/<user>/<repo>/releases/download/apps-2026-12/stock-manager-v1.4.0.apk`.
-4. In `index.html` replace `downloads/stock-manager-v1.4.0.apk` and `downloads/cricket-score-manager-v1.8.0.apk`
-   with those links (2 buttons + 2 `downloadUrl` lines in the JSON-LD at the top). Commit and push.
-
-Other hosting (cPanel, nginx, Netlify paid, own server): upload the folder as it is – the APKs in `downloads/` work directly.
-For nginx add: `location ~* \.apk$ { types { application/vnd.android.package-archive apk; } }`
+## APK files
+APKs are NOT stored in this repo (GitHub's 100 MB file limit). They are attached to the GitHub Release `apps-2026-12`
+and `index.html` links to them:
+https://github.com/bhaveshsuthar07/softwarelab-website/releases/tag/apps-2026-12
 
 ## New app version
 Build the APK, rename it like `stock-manager-v1.5.0.apk`, upload it, then in `index.html` change in the app card:
