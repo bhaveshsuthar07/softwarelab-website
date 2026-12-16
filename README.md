@@ -3,7 +3,8 @@
 Plain HTML + CSS + JavaScript. No build step. Hosted on GitHub Pages (`CNAME` = softwarelab.co.in).
 
 ```
-index.html        the page (section #apps = Android APK downloads + install guide + Play Protect)
+index.html        the page: Stock Manager first (features, industries, #apps Android APK + install guide + Play Protect,
+                  security, FAQ), then #more-products = Cricket Score Manager kept separate, footer "by Bhavesh Suthar"
 404.html          "page not found"
 css/style.css     styles
 js/main.js        menu, product tabs, animations, copy SHA-256, iPhone note on APK buttons

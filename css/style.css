@@ -350,3 +350,53 @@ svg { flex: none; }
   .app-card, .install-steps, .safety { padding: 22px; }
   .stores { grid-template-columns: 1fr; }
 }
+
+/* ---------- SMS-first layout, CSM in "More products" (16 Dec) ---------- */
+.product-eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-weight: 700; color: var(--ink); font-size: 1.02rem; }
+.product-eyebrow img { width: 28px; height: 28px; }
+.product-eyebrow span { font-weight: 500; color: var(--muted); font-size: .9rem; padding-left: 10px; border-left: 1px solid var(--line); }
+.stock-chip { position: absolute; left: -30px; bottom: -26px; display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 18px 12px 12px; box-shadow: var(--sh-2); animation: float 7s ease-in-out infinite; }
+.stock-chip small { display: block; font-size: .72rem; color: var(--muted); }
+.stock-chip strong { color: var(--ink); font-size: .92rem; }
+.chip-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--green-soft); color: var(--green-2); }
+.fgroup .ico { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); margin-bottom: 14px; }
+.fgroup .ico svg { width: 20px; height: 20px; }
+.app-feature { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; max-width: 1040px; margin: 0 auto; }
+.app-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.app-points li { display: flex; gap: 14px; }
+.app-points svg { width: 22px; height: 22px; color: var(--blue); margin-top: 2px; }
+.app-points b { display: block; color: var(--ink); }
+.app-points span { color: var(--muted); font-size: .95rem; }
+/* More products: visibly a different product */
+.more { background: linear-gradient(180deg, #F2FBF7 0%, #fff 100%); border-top: 1px solid #CFEBDD; }
+.more-head { max-width: 720px; margin-bottom: 36px; }
+.more-head p:last-child { color: var(--muted); font-size: 1.05rem; margin: 0; }
+.kicker-green { color: var(--green-2); }
+.csm { display: grid; grid-template-columns: 1.4fr 1fr; background: #fff; border: 1px solid #CFEBDD; border-radius: 20px; overflow: hidden; box-shadow: var(--sh-2); }
+.csm-main { padding: 36px; position: relative; }
+.csm-main::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #10B981, var(--green)); }
+.csm-main .app-head p { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.csm-main .status { margin-left: 0; }
+.csm-lead { color: var(--text); font-size: 1.02rem; }
+.checks-green { grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.checks-green svg { color: var(--green-2) !important; }
+.csm .product-actions { align-items: center; }
+.csm .product-url { margin: 0; }
+.csm-app { background: #F7FCFA; border-left: 1px solid #CFEBDD; padding: 32px; }
+.csm-app-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); margin-bottom: 16px; }
+.csm-app-title svg { color: #3DDC84; }
+.csm-app .app-meta div { background: #fff; }
+.csm-note { font-size: .88rem; color: var(--muted); margin: 14px 0 0; }
+.footer-bottom .byline { color: #CBD5E1; font-weight: 500; }
+@media (max-width: 1100px) { .stock-chip { left: auto; right: 16px; } }
+@media (max-width: 920px) {
+  .app-feature, .csm { grid-template-columns: 1fr; }
+  .csm-app { border-left: 0; border-top: 1px solid #CFEBDD; }
+}
+@media (max-width: 600px) {
+  .stock-chip { position: relative; left: 0; right: 0; bottom: 0; margin: -18px 14px 0; animation: none; }
+  .checks-green { grid-template-columns: 1fr; }
+  .csm-main, .csm-app { padding: 24px; }
+  .product-eyebrow span { display: none; }
+}
